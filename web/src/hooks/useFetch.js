@@ -1,5 +1,6 @@
 // Ejecuta una función async y expone { data, loading, error, reload } (RT-F04, RT-F06).
-// Se vuelve a ejecutar cuando cambia algún valor de deps.
+// Se vuelve a ejecutar (con "cargando") cuando cambia algún valor de deps.
+// reload() vuelve a pedir los datos sin ocultar los actuales, para no desmontar la pantalla.
 import { useCallback, useEffect, useState } from 'react';
 import { getErrorMessage } from '../services/api.js';
 
@@ -11,17 +12,17 @@ export function useFetch(fetcher, deps = []) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const load = useCallback(fetcher, deps);
 
-  const reload = useCallback(() => {
-    setLoading(true);
-    setError('');
-    return load()
-      .then(setData)
-      .catch((err) => setError(getErrorMessage(err)))
-      .finally(() => setLoading(false));
-  }, [load]);
+  const reload = useCallback(
+    () => load()
+      .then((result) => { setData(result); setError(''); })
+      .catch((err) => setError(getErrorMessage(err))),
+    [load],
+  );
 
   useEffect(() => {
-    reload();
+    setLoading(true);
+    setError('');
+    reload().finally(() => setLoading(false));
   }, [reload]);
 
   return { data, loading, error, reload };

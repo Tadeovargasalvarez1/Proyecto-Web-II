@@ -1,27 +1,21 @@
 // Mis cursos del instructor: estado, publicar/archivar (RF-07) y eliminar.
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import DataState from '../../components/common/DataState.jsx';
+import { useAction } from '../../hooks/useAction.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { changeCourseStatus, deleteCourse, getMyCourses } from '../../services/cursos.service.js';
-import { getErrorMessage } from '../../services/api.js';
 import { STATUS } from '../../utils/constants.js';
 
 export default function MyCoursesPage() {
   const { data: courses, loading, error, reload } = useFetch(getMyCourses, []);
-  const [actionError, setActionError] = useState('');
+  const { run: runAction, error: actionError } = useAction();
 
-  // Ejecuta una acción sobre un curso y recarga la lista; muestra el error de la API si falla.
-  const run = async (action) => {
-    setActionError('');
-    try {
-      await action();
-      await reload();
-    } catch (err) {
-      setActionError(getErrorMessage(err));
-    }
-  };
+  // Ejecuta una acción sobre un curso y recarga la lista; si falla, actionError muestra el mensaje de la API.
+  const run = (action) => runAction(async () => {
+    await action();
+    await reload();
+  });
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -43,6 +37,7 @@ export default function MyCoursesPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" to={`/instructor/cursos/${course.id}`}>Editar</Button>
+                  <Button variant="secondary" to={`/instructor/cursos/${course.id}/panel`}>Panel</Button>
                   {course.status !== 'published' && (
                     <Button variant="secondary" onClick={() => run(() => changeCourseStatus(course.id, 'published'))}>Publicar</Button>
                   )}
