@@ -28,6 +28,13 @@ Los datos inválidos en body, params o query devuelven `422 VALIDATION_ERROR` co
 | PUT / DELETE | `/cursos/:id` | Instructor dueño; 409 si tiene inscritos | RF-06, RN-06, RN-07 |
 | PATCH | `/cursos/:id/estado` | Instructor dueño (`published` \| `archived`); 422 sin lecciones | RF-07, RN-05 |
 | GET | `/instructor/cursos` | Instructor | — |
+| GET | `/instructor/cursos/:id` | Instructor dueño; curso completo con lecciones y preguntas (para el editor) | RF-06, RF-08, RF-14 |
+| POST | `/cursos/:id/lecciones` | Instructor dueño (`title`, `type`, `content`, `videoUrl`, `minScore`); va al final | RF-08 |
+| PUT / DELETE | `/lecciones/:id` | Instructor dueño; 409 si es la última de un curso publicado | RF-08, RN-05, RN-07 |
+| PATCH | `/cursos/:id/lecciones/orden` | Instructor dueño (`lessonIds` en el nuevo orden, todas sin repetir) | RF-09 |
+| POST | `/lecciones/:id/preguntas` | Instructor dueño; solo en cuestionarios (`statement`, `options`, `correctIndex`) | RF-14 |
+| PUT / DELETE | `/preguntas/:id` | Instructor dueño | RF-14, RN-07 |
+| GET | `/instructor/cursos/:id/resumen` | Instructor dueño; inscritos, progreso y nota promedio, completados, llegadas por lección y dónde se detienen | RF-16 |
 | POST | `/cursos/:id/inscripcion` | Estudiante; 409 si ya está inscrito | RF-11, RN-04 |
 | GET | `/cursos/:id/progreso` | Estudiante inscrito; estado de cada lección (`completed`, `locked`) y porcentaje | RF-10, RN-08 |
 | GET | `/lecciones/:id` | Estudiante inscrito; 403 si está bloqueada; preguntas sin respuesta correcta | RF-10, RN-01, RN-02 |
@@ -46,12 +53,6 @@ Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
 
 | Método | Ruta | Acceso |
 |---|---|---|
-| POST | `/cursos/:id/lecciones` | Instructor dueño |
-| PUT / DELETE | `/lecciones/:id` | Instructor dueño |
-| PATCH | `/cursos/:id/lecciones/orden` | Instructor dueño |
-| POST | `/lecciones/:id/preguntas` | Instructor dueño |
-| PUT / DELETE | `/preguntas/:id` | Instructor dueño |
 | GET | `/inscripciones/mias` | Estudiante |
-| GET | `/instructor/cursos/:id/resumen` | Instructor dueño |
 
 Swagger en `/api/docs` (RT-B10) también está pendiente.

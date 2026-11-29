@@ -91,8 +91,8 @@ Detalle en [docs/architecture.md](docs/architecture.md). Endpoints en [docs/api-
 
 | Hecho | Pendiente |
 |---|---|
-| RF-01 a RF-07, RF-10, RF-11, RF-12; RF-15 solo en la API | RF-08, RF-09, RF-13, RF-14, RF-16 y la pantalla para rendir el cuestionario |
-| RN-01 a RN-07 | RN-08 |
+| RF-01 a RF-12, RF-14 a RF-16 | RF-13 ("Mis cursos" con porcentaje) |
+| RN-01 a RN-08 | — |
 | Las 6 tablas con sus migraciones | Seed, Swagger, tag `v1.0.0` y video |
 
 ## Git
