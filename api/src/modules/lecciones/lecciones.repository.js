@@ -13,6 +13,16 @@ export function findPreviousLesson(lesson) {
   });
 }
 
+// Temario del curso en orden, sin contenido.
+export function findCourseLessons(courseId) {
+  return Lesson.findAll({ where: { courseId }, attributes: ['id', 'title', 'type', 'position'], order: [['position', 'ASC']] });
+}
+
+export async function findCompletedLessonIds(enrollmentId) {
+  const rows = await Progress.findAll({ where: { enrollmentId, completed: true }, attributes: ['lessonId'] });
+  return new Set(rows.map((row) => row.lessonId));
+}
+
 export function findProgress(enrollmentId, lessonId) {
   return Progress.findOne({ where: { enrollmentId, lessonId } });
 }

@@ -29,6 +29,7 @@ Los datos inválidos en body, params o query devuelven `422 VALIDATION_ERROR` co
 | PATCH | `/cursos/:id/estado` | Instructor dueño (`published` \| `archived`); 422 sin lecciones | RF-07, RN-05 |
 | GET | `/instructor/cursos` | Instructor | — |
 | POST | `/cursos/:id/inscripcion` | Estudiante; 409 si ya está inscrito | RF-11, RN-04 |
+| GET | `/cursos/:id/progreso` | Estudiante inscrito; estado de cada lección (`completed`, `locked`) y porcentaje | RF-10, RN-08 |
 | GET | `/lecciones/:id` | Estudiante inscrito; 403 si está bloqueada; preguntas sin respuesta correcta | RF-10, RN-01, RN-02 |
 | POST | `/lecciones/:id/completar` | Estudiante inscrito; solo lecciones de contenido | RF-12, RN-01 |
 | POST | `/lecciones/:id/intentos` | Estudiante inscrito (`answers`: índices elegidos); máximo 3, guarda la mejor nota | RF-15, RN-02, RN-03 |
@@ -51,7 +52,6 @@ Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
 | POST | `/lecciones/:id/preguntas` | Instructor dueño |
 | PUT / DELETE | `/preguntas/:id` | Instructor dueño |
 | GET | `/inscripciones/mias` | Estudiante |
-| GET | `/cursos/:id/progreso` | Estudiante inscrito |
 | GET | `/instructor/cursos/:id/resumen` | Instructor dueño |
 
 Swagger en `/api/docs` (RT-B10) también está pendiente.

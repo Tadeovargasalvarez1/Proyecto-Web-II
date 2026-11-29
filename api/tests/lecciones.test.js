@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.NODE_ENV = 'test';
-const { createLeccionesService, gradeAnswers } = await import('../src/modules/lecciones/lecciones.service.js');
+const { createLeccionesService, gradeAnswers, lessonStates } = await import('../src/modules/lecciones/lecciones.service.js');
 
 // Curso: 1) contenido  2) cuestionario de 2 preguntas (correctas: 1 y 0, nota mínima 100)  3) contenido
 const lessons = [
@@ -95,4 +95,10 @@ test('validaciones: cuestionario incompleto y completar un cuestionario', async 
   await service.complete(lessons[0], enrollment);
   await assert.rejects(service.submitAttempt(lessons[1], enrollment, [1]), { statusCode: 422 });
   await assert.rejects(service.complete(lessons[1], enrollment), { statusCode: 422 });
+});
+
+test('RN-01 en el temario: solo la siguiente a una completada queda abierta', () => {
+  const states = lessonStates(lessons, new Set(['l1']));
+  assert.deepEqual(states.map((l) => [l.completed, l.locked]), [[true, false], [false, false], [false, true]]);
+  assert.equal(lessonStates(lessons, new Set())[1].locked, true);
 });

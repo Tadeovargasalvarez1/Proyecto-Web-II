@@ -9,6 +9,7 @@ import ProfilePage from '../pages/account/ProfilePage.jsx';
 import CatalogPage from '../pages/student/CatalogPage.jsx';
 import CourseDetailPage from '../pages/student/CourseDetailPage.jsx';
 import DashboardPage from '../pages/student/DashboardPage.jsx';
+import LessonPage from '../pages/student/LessonPage.jsx';
 import MyCoursesPage from '../pages/instructor/MyCoursesPage.jsx';
 import CourseEditorPage from '../pages/instructor/CourseEditorPage.jsx';
 import NotFoundPage from '../pages/errors/NotFoundPage.jsx';
@@ -32,6 +33,7 @@ export default function AppRoutes() {
         {/* Estudiante */}
         <Route element={<ProtectedRoute role="student" />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="cursos/:courseId/lecciones/:lessonId" element={<LessonPage />} />
         </Route>
 
         {/* Instructor */}
