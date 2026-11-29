@@ -50,6 +50,6 @@ Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
 - **RN-02:** `GET /lecciones/:id` devuelve las preguntas con `statement` y `options`, nunca `correctIndex`. La nota se calcula en el servidor (porcentaje de aciertos, 0-100) y la respuesta del intento no indica qué preguntas eran correctas.
 - **RN-03:** el intento se registra con un único `UPDATE ... WHERE attempts < 3`, así ni peticiones simultáneas superan los 3 intentos. `best_score` guarda la nota más alta. Si la lección no define `notaMinima`, se exige 70.
 
-## Pendiente
+## Colección de Postman
 
-Swagger en `/api/docs` o colección de Postman (RT-B10).
+Todos los endpoints están en [postman/MiniAula.postman_collection.json](postman/MiniAula.postman_collection.json), con tests de estado y variables que se rellenan solas (RT-B10).

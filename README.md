@@ -72,6 +72,16 @@ Todos usan la contraseña de prueba **`MiniAula123`**.
 | Estudiante | `diego@miniaula.test` | Sin inscripciones |
 | Estudiante | `elena@miniaula.test` | Sin inscripciones |
 
+## Probar la API con Postman
+
+Importa [docs/postman/MiniAula.postman_collection.json](docs/postman/MiniAula.postman_collection.json) en Postman. Tiene todos los endpoints en el orden de uso (login, crear curso, lecciones, cuestionario, publicar, inscribirse, avanzar, rendir y panel) y guarda solos el token y los ids. Con el seed cargado, ejecútala completa con el Runner. Si tu API no está en el puerto 3000, cambia la variable `baseUrl` de la colección.
+
+Desde la terminal, con Newman:
+
+```bash
+npx newman run docs/postman/MiniAula.postman_collection.json
+```
+
 ## Desarrollo sin Docker
 
 ```bash
@@ -109,7 +119,7 @@ Detalle en [docs/architecture.md](docs/architecture.md). Endpoints en [docs/api-
 |---|---|
 | RF-01 a RF-16 | — |
 | RN-01 a RN-08 | — |
-| Las 6 tablas con sus migraciones y el seed | Swagger o Postman, tag `v1.0.0` y video |
+| Las 6 tablas, migraciones, seed y colección de Postman | Tag `v1.0.0` y video |
 
 ## Git
 
