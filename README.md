@@ -91,8 +91,8 @@ Detalle en [docs/architecture.md](docs/architecture.md). Endpoints en [docs/api-
 
 | Hecho | Pendiente |
 |---|---|
-| RF-01 a RF-07 (registro con rol, sesión, perfil, catálogo, detalle, crear/editar/publicar/archivar cursos) | RF-08 a RF-16 (lecciones, inscripción, progreso, cuestionarios, panel) |
-| RN-05, RN-06, RN-07 | RN-01 a RN-04, RN-08 |
+| RF-01 a RF-07; en la API también RF-10, RF-11, RF-12 y RF-15 (ver lección, inscribirse, completar, rendir cuestionario) | RF-08, RF-09, RF-13, RF-14, RF-16 y las pantallas de lección y cuestionario |
+| RN-01 a RN-07 | RN-08 |
 | Las 6 tablas con sus migraciones | Seed, Swagger, tag `v1.0.0` y video |
 
 ## Git

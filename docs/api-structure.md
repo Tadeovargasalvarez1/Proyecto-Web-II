@@ -28,8 +28,18 @@ Los datos inválidos en body, params o query devuelven `422 VALIDATION_ERROR` co
 | PUT / DELETE | `/cursos/:id` | Instructor dueño; 409 si tiene inscritos | RF-06, RN-06, RN-07 |
 | PATCH | `/cursos/:id/estado` | Instructor dueño (`published` \| `archived`); 422 sin lecciones | RF-07, RN-05 |
 | GET | `/instructor/cursos` | Instructor | — |
+| POST | `/cursos/:id/inscripcion` | Estudiante; 409 si ya está inscrito | RF-11, RN-04 |
+| GET | `/lecciones/:id` | Estudiante inscrito; 403 si está bloqueada; preguntas sin respuesta correcta | RF-10, RN-01, RN-02 |
+| POST | `/lecciones/:id/completar` | Estudiante inscrito; solo lecciones de contenido | RF-12, RN-01 |
+| POST | `/lecciones/:id/intentos` | Estudiante inscrito (`answers`: índices elegidos); máximo 3, guarda la mejor nota | RF-15, RN-02, RN-03 |
 
 Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
+
+### Reglas del avance (módulo `lecciones`)
+
+- **RN-01:** una lección se abre si es la primera o si la anterior tiene `completed = true`. Las de contenido se completan con `/completar`; los cuestionarios, solo al aprobarlos.
+- **RN-02:** `GET /lecciones/:id` devuelve las preguntas con `statement` y `options`, nunca `correctIndex`. La nota se calcula en el servidor (porcentaje de aciertos, 0-100) y la respuesta del intento no indica qué preguntas eran correctas.
+- **RN-03:** el intento se registra con un único `UPDATE ... WHERE attempts < 3`, así ni peticiones simultáneas superan los 3 intentos. `best_score` guarda la nota más alta. Si la lección no define `notaMinima`, se exige 70.
 
 ## Pendiente
 
@@ -40,11 +50,7 @@ Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
 | PATCH | `/cursos/:id/lecciones/orden` | Instructor dueño |
 | POST | `/lecciones/:id/preguntas` | Instructor dueño |
 | PUT / DELETE | `/preguntas/:id` | Instructor dueño |
-| POST | `/cursos/:id/inscripcion` | Estudiante |
 | GET | `/inscripciones/mias` | Estudiante |
-| GET | `/lecciones/:id` | Estudiante inscrito (403 si está bloqueada) |
-| POST | `/lecciones/:id/completar` | Estudiante inscrito |
-| POST | `/lecciones/:id/intentos` | Estudiante inscrito |
 | GET | `/cursos/:id/progreso` | Estudiante inscrito |
 | GET | `/instructor/cursos/:id/resumen` | Instructor dueño |
 
