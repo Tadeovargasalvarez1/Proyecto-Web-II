@@ -5,21 +5,22 @@ import AuthCard from '../../components/common/AuthCard.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
-import { getErrorMessage } from '../../services/api.js';
+import { showApiErrors } from '../../utils/forms.js';
+import { homeFor } from '../../utils/constants.js';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm();
 
   const onSubmit = async (form) => {
     setServerError('');
     try {
-      await login(form);
-      navigate('/dashboard');
+      const user = await login(form);
+      navigate(homeFor(user.role));
     } catch (error) {
-      setServerError(getErrorMessage(error));
+      setServerError(showApiErrors(error, setError));
     }
   };
 

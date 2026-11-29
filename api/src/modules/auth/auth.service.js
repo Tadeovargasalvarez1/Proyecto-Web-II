@@ -1,18 +1,10 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { AppError } from '../utils/app-error.js';
-import * as defaultUserRepository from '../repositories/user.repository.js';
+import { AppError } from '../../utils/app-error.js';
+import * as defaultUserRepository from '../users/users.repository.js';
+import { toPublicUser } from '../users/users.service.js';
 
 const SALT_ROUNDS = 12;
-
-function toPublicUser(user) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
-}
 
 export function createAuthService({
   userRepository = defaultUserRepository,
@@ -28,15 +20,14 @@ export function createAuthService({
     });
   }
 
-  async function register({ name, email, password }) {
+  async function register({ name, email, password, role }) {
     const existingUser = await userRepository.findUserByEmail(email);
     if (existingUser) throw new AppError('Ya existe una cuenta con ese correo', 409);
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     let user;
     try {
-      // El alta pública siempre crea estudiantes; el rol instructor requiere un flujo autorizado.
-      user = await userRepository.createUser({ name, email, passwordHash, role: 'student' });
+      user = await userRepository.createUser({ name, email, passwordHash, role });
     } catch (error) {
       // La restricción única de la base de datos resuelve registros concurrentes.
       if (error.name === 'SequelizeUniqueConstraintError') {
@@ -57,11 +48,5 @@ export function createAuthService({
     return { user: toPublicUser(user), token: createToken(user) };
   }
 
-  async function getCurrentUser(id) {
-    const user = await userRepository.findUserById(id);
-    if (!user) throw new AppError('La sesión ya no corresponde a una cuenta activa', 401);
-    return toPublicUser(user);
-  }
-
-  return { register, login, getCurrentUser };
+  return { register, login };
 }

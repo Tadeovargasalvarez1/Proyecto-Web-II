@@ -26,7 +26,35 @@ Routes → Controllers → Services → Repositories → Models (Sequelize) → 
 | Middlewares | Errores, JWT, roles, validación Zod | — |
 | Config | Entorno, BD, CORS | Toda variable de entorno pasa por `environment.js` |
 
-`app.js` construye la app (sin `listen`) para poder probarla; `server.js` conecta a la BD y arranca.
+### Dónde está cada cosa (API)
+
+Cada dominio vive en su carpeta dentro de `api/src/modules/`, con un archivo por capa:
+
+```
+api/src/
+├── modules/
+│   ├── auth/     auth.routes · auth.controller · auth.service · auth.validator
+│   ├── users/    users.routes · users.controller · users.service · users.repository · users.validator
+│   ├── cursos/   cursos.routes · cursos.controller · cursos.service · cursos.repository · cursos.validator · cursos.middleware
+│   └── health/   health.controller · health.service
+├── models/       entidades Sequelize + relaciones (index.js)
+├── middlewares/  compartidos: auth (JWT + rol), validate (Zod), error (formato único)
+├── config/       entorno, base de datos, CORS
+├── utils/        AppError
+├── routes.js     monta cada módulo bajo /api
+├── app.js        app Express sin listen (para tests)
+└── server.js     conecta a la BD y arranca
+```
+
+Para cambiar algo de cursos, todo está en `modules/cursos/`. Un módulo nuevo (lecciones, inscripciones…) copia esa misma forma.
+
+### Formato de errores (RT-B05)
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Datos inválidos", "details": [{ "field": "title", "message": "..." }] } }
+```
+
+`AppError(message, statusCode, details)` deduce `code` del estado HTTP (400 BAD_REQUEST, 401 UNAUTHORIZED, 403 FORBIDDEN, 404 NOT_FOUND, 409 CONFLICT, 422 VALIDATION_ERROR, 429 TOO_MANY_REQUESTS, 500 INTERNAL_ERROR).
 
 ### Seguridad transversal
 - **Helmet**: cabeceras HTTP seguras.
@@ -43,7 +71,25 @@ React 19 + Vite + Tailwind CSS 3 + React Router 7.
 - `App.jsx` → `BrowserRouter` → `AuthProvider` (Context API) → `AppRoutes`.
 - `layouts/` definen la estructura (navbar/footer + `<Outlet />`).
 - `services/api.js` es el único cliente Axios; los servicios de cada módulo lo reutilizan.
-- Ver `web/src/README.md` para el detalle de carpetas.
+- Ver la sección siguiente para el detalle de carpetas.
+
+### Dónde está cada cosa (web)
+
+```
+web/src/
+├── pages/            una carpeta por tipo de usuario
+│   ├── auth/         Login, Registro
+│   ├── account/      Perfil
+│   ├── student/      Catálogo, Detalle de curso, Panel
+│   ├── instructor/   Mis cursos, Editor de curso
+│   └── errors/       404
+├── services/         única capa que habla con la API (api.js + un archivo por módulo)
+├── hooks/            useAuth, useFetch
+├── contexts/         AuthContext (sesión)
+├── routes/           AppRoutes (mapa de rutas), ProtectedRoute (sesión y rol)
+├── components/       ui/ (Button, Input) · common/ (CourseCard, DataState, Pagination…) · layout/ (Navbar, Footer)
+└── utils/            constants (categorías, niveles, estados), forms (errores de la API en formularios)
+```
 
 ## Decisiones técnicas
 

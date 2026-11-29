@@ -5,21 +5,24 @@ import AuthCard from '../../components/common/AuthCard.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
-import { getErrorMessage } from '../../services/api.js';
+import { showApiErrors } from '../../utils/forms.js';
+import { ROLES, homeFor } from '../../utils/constants.js';
 
 export default function RegisterPage() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
+    defaultValues: { role: 'student' },
+  });
 
   const onSubmit = async (form) => {
     setServerError('');
     try {
-      await registerUser(form);
-      navigate('/dashboard');
+      const user = await registerUser(form);
+      navigate(homeFor(user.role));
     } catch (error) {
-      setServerError(getErrorMessage(error));
+      setServerError(showApiErrors(error, setError));
     }
   };
 
@@ -35,6 +38,9 @@ export default function RegisterPage() {
         <Input id="password" label="Contraseña" type="password" autoComplete="new-password"
           error={errors.password?.message}
           {...register('password', { required: 'La contraseña es obligatoria', minLength: { value: 8, message: 'Mínimo 8 caracteres' } })} />
+        <Input id="role" label="Quiero registrarme como" as="select" error={errors.role?.message} {...register('role')}>
+          {Object.entries(ROLES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </Input>
 
         {serverError && <p role="alert" className="text-sm text-rose-600">{serverError}</p>}
 

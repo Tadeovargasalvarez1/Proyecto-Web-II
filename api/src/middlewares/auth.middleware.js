@@ -1,3 +1,4 @@
+// Autenticación (JWT) y autorización por rol.
 import jwt from 'jsonwebtoken';
 import { env } from '../config/environment.js';
 import { AppError } from '../utils/app-error.js';
@@ -18,4 +19,12 @@ export function requireAuth(req, res, next) {
   } catch {
     return next(new AppError('Token inválido o expirado', 401));
   }
+}
+
+// Usar después de requireAuth. Ej.: requireRole('instructor')
+export function requireRole(role) {
+  return (req, res, next) => {
+    if (req.auth.role !== role) return next(new AppError('No tienes permiso para esta acción', 403));
+    return next();
+  };
 }
