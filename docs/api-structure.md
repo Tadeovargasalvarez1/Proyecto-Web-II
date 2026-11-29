@@ -35,6 +35,7 @@ Los datos inválidos en body, params o query devuelven `422 VALIDATION_ERROR` co
 | POST | `/lecciones/:id/preguntas` | Instructor dueño; solo en cuestionarios (`statement`, `options`, `correctIndex`) | RF-14 |
 | PUT / DELETE | `/preguntas/:id` | Instructor dueño | RF-14, RN-07 |
 | GET | `/instructor/cursos/:id/resumen` | Instructor dueño; inscritos, progreso y nota promedio, completados, llegadas por lección y dónde se detienen | RF-16 |
+| GET | `/inscripciones/mias` | Estudiante; cursos inscritos con `total`, `completed` y `percent` | RF-13, RN-08 |
 | POST | `/cursos/:id/inscripcion` | Estudiante; 409 si ya está inscrito | RF-11, RN-04 |
 | GET | `/cursos/:id/progreso` | Estudiante inscrito; estado de cada lección (`completed`, `locked`) y porcentaje | RF-10, RN-08 |
 | GET | `/lecciones/:id` | Estudiante inscrito; 403 si está bloqueada; preguntas sin respuesta correcta | RF-10, RN-01, RN-02 |
@@ -51,8 +52,4 @@ Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
 
 ## Pendiente
 
-| Método | Ruta | Acceso |
-|---|---|---|
-| GET | `/inscripciones/mias` | Estudiante |
-
-Swagger en `/api/docs` (RT-B10) también está pendiente.
+Swagger en `/api/docs` o colección de Postman (RT-B10).
