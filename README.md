@@ -54,7 +54,23 @@ Cada carpeta (`api/`, `web/`) tiene además su propio `.env.example` para desarr
 
 ## Seed y usuarios de prueba
 
-El seed (2 instructores, 3 estudiantes y 3 cursos publicados) todavía está pendiente. Mientras tanto, crea cuentas desde http://localhost:8080/register eligiendo el rol.
+Con los contenedores levantados, carga los datos de demostración:
+
+```bash
+docker compose exec api npx sequelize-cli db:seed:all
+```
+
+Crea 2 instructores, 3 estudiantes y 3 cursos publicados de 5 lecciones, cada uno con un cuestionario final (nota mínima 70). Se puede correr varias veces: si los datos ya existen, no hace nada. Para quitarlos: `docker compose exec api npx sequelize-cli db:seed:undo:all`.
+
+Todos usan la contraseña de prueba **`MiniAula123`**.
+
+| Rol | Correo | Qué tiene |
+|---|---|---|
+| Instructor | `ana@miniaula.test` | "JavaScript desde cero" y "Diseño de interfaces" |
+| Instructor | `bruno@miniaula.test` | "Inglés para principiantes" |
+| Estudiante | `carla@miniaula.test` | Inscrita en 2 cursos, con 40 % de avance en JavaScript |
+| Estudiante | `diego@miniaula.test` | Sin inscripciones |
+| Estudiante | `elena@miniaula.test` | Sin inscripciones |
 
 ## Desarrollo sin Docker
 
@@ -91,9 +107,9 @@ Detalle en [docs/architecture.md](docs/architecture.md). Endpoints en [docs/api-
 
 | Hecho | Pendiente |
 |---|---|
-| RF-01 a RF-12, RF-14 a RF-16 | RF-13 ("Mis cursos" con porcentaje) |
+| RF-01 a RF-16 | — |
 | RN-01 a RN-08 | — |
-| Las 6 tablas con sus migraciones | Seed, Swagger, tag `v1.0.0` y video |
+| Las 6 tablas con sus migraciones y el seed | Swagger o Postman, tag `v1.0.0` y video |
 
 ## Git
 
