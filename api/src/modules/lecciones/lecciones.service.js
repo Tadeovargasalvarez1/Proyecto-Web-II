@@ -10,6 +10,19 @@ export function gradeAnswers(questions, answers) {
   return Math.round((correct / questions.length) * 100);
 }
 
+// RN-01 para todo el temario de una vez: cada lección queda bloqueada si la anterior no está completada.
+// lessons debe venir ordenado por posición.
+export function lessonStates(lessons, completedIds) {
+  return lessons.map((lesson, index) => ({
+    id: lesson.id,
+    title: lesson.title,
+    type: lesson.type,
+    position: lesson.position,
+    completed: completedIds.has(lesson.id),
+    locked: index > 0 && !completedIds.has(lessons[index - 1].id),
+  }));
+}
+
 export function createLeccionesService({ leccionesRepository = defaultRepository } = {}) {
   // RN-01: accesible si es la primera o si la anterior está completada
   // (un cuestionario solo queda completado al aprobarlo).
