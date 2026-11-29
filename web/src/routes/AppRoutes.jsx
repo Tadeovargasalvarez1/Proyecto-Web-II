@@ -12,6 +12,7 @@ import DashboardPage from '../pages/student/DashboardPage.jsx';
 import LessonPage from '../pages/student/LessonPage.jsx';
 import MyCoursesPage from '../pages/instructor/MyCoursesPage.jsx';
 import CourseEditorPage from '../pages/instructor/CourseEditorPage.jsx';
+import CoursePanelPage from '../pages/instructor/CoursePanelPage.jsx';
 import NotFoundPage from '../pages/errors/NotFoundPage.jsx';
 
 export default function AppRoutes() {
@@ -41,6 +42,7 @@ export default function AppRoutes() {
           <Route path="instructor/cursos" element={<MyCoursesPage />} />
           <Route path="instructor/cursos/nuevo" element={<CourseEditorPage />} />
           <Route path="instructor/cursos/:id" element={<CourseEditorPage />} />
+          <Route path="instructor/cursos/:id/panel" element={<CoursePanelPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
