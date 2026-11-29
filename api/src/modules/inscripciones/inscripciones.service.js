@@ -26,19 +26,15 @@ export function createInscripcionesService({
     }
   }
 
-  // Progreso del estudiante en un curso: estado de cada lección y porcentaje.
-  // RN-08: siempre el del propio estudiante (studentId sale del token).
-  async function getProgress(studentId, courseId) {
-    const enrollment = await inscripcionesRepository.findEnrollment(studentId, courseId);
-    if (!enrollment) throw new AppError('No estás inscrito en este curso', 403);
-
-    const lessons = await leccionesRepository.findCourseLessons(courseId);
+  // Total, completadas y porcentaje de una inscripción, con el estado de cada lección.
+  async function progressOf(enrollment) {
+    const lessons = await leccionesRepository.findCourseLessons(enrollment.courseId);
     const completedIds = await leccionesRepository.findCompletedLessonIds(enrollment.id);
     const states = lessonStates(lessons, completedIds);
     const completed = states.filter((lesson) => lesson.completed).length;
 
     return {
-      courseId,
+      courseId: enrollment.courseId,
       total: states.length,
       completed,
       percent: states.length ? Math.round((completed / states.length) * 100) : 0,
@@ -46,5 +42,21 @@ export function createInscripcionesService({
     };
   }
 
-  return { enroll, getProgress };
+  // Progreso del estudiante en un curso. RN-08: siempre el del propio estudiante (studentId sale del token).
+  async function getProgress(studentId, courseId) {
+    const enrollment = await inscripcionesRepository.findEnrollment(studentId, courseId);
+    if (!enrollment) throw new AppError('No estás inscrito en este curso', 403);
+    return progressOf(enrollment);
+  }
+
+  // RF-13: "Mis cursos" con el porcentaje de avance de cada uno.
+  async function listMine(studentId) {
+    const enrollments = await inscripcionesRepository.findStudentEnrollments(studentId);
+    return Promise.all(enrollments.map(async (enrollment) => {
+      const { total, completed, percent } = await progressOf(enrollment);
+      return { course: enrollment.course, total, completed, percent };
+    }));
+  }
+
+  return { enroll, getProgress, listMine };
 }
