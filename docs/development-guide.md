@@ -24,13 +24,15 @@ refactor: | test: | style:
 
 ## Añadir un módulo en la API
 
-1. `validators/x.validator.js` (Zod)
-2. `models/x.model.js` + migración `.cjs`
-3. `repositories/x.repository.js`
-4. `services/x.service.js`
-5. `controllers/x.controller.js`
-6. `routes/x.routes.js` y montarlo en `routes/index.js`
-7. Prueba en `tests/x.test.js`
+Crea `api/src/modules/<modulo>/` copiando la forma de `modules/cursos/`:
+
+1. Modelo en `models/` (y su relación en `models/index.js`) + migración `.cjs`
+2. `<modulo>.validator.js` (Zod para body, params y query)
+3. `<modulo>.repository.js` (consultas)
+4. `<modulo>.service.js` (reglas de negocio, lanza `AppError`)
+5. `<modulo>.controller.js` (solo req → servicio → res)
+6. `<modulo>.routes.js` y montarlo en `src/routes.js`
+7. Prueba en `tests/<modulo>.test.js`
 
 ## Reglas
 

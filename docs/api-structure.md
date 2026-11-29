@@ -1,42 +1,51 @@
 # Estructura de la API
 
-Base: `/api`. Todas las respuestas siguen el formato:
+Base: `/api`. Respuestas correctas:
 
 ```json
 { "success": true, "message": "...", "data": {} }
-{ "success": false, "message": "..." }
 ```
 
-## Implementado (fase 1)
-
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/api/health` | Estado del servicio |
+Errores (formato único, RT-B05):
 
 ```json
-{ "success": true, "message": "MiniAula API funcionando correctamente" }
+{ "error": { "code": "NOT_FOUND", "message": "Curso no encontrado", "details": null } }
 ```
 
-Cualquier otra ruta devuelve `404` con `success: false`.
+Los datos inválidos en body, params o query devuelven `422 VALIDATION_ERROR` con `details: [{ field, message }]`.
 
-## Implementado (fase 2, inicio)
+## Implementado
 
-| Método | Ruta | Descripción |
+| Método | Ruta | Acceso | Requisito |
+|---|---|---|---|
+| GET | `/health` | Público | — |
+| POST | `/auth/register` | Público (`name`, `email`, `password`, `role`: `student` \| `instructor`) | RF-01 |
+| POST | `/auth/login` | Público | RF-02 |
+| GET / PUT | `/users/me` | Autenticado (`name`, `email`) | RF-03 |
+| GET | `/cursos?q=&categoria=&page=&limit=` | Público, solo publicados | RF-04, RN-05 |
+| GET | `/cursos/:id` | Público, temario sin contenido | RF-05 |
+| POST | `/cursos` | Instructor; siempre en borrador | RF-06 |
+| PUT / DELETE | `/cursos/:id` | Instructor dueño; 409 si tiene inscritos | RF-06, RN-06, RN-07 |
+| PATCH | `/cursos/:id/estado` | Instructor dueño (`published` \| `archived`); 422 sin lecciones | RF-07, RN-05 |
+| GET | `/instructor/cursos` | Instructor | — |
+
+Registro e inicio de sesión: máximo 10 intentos cada 15 minutos por IP.
+
+## Pendiente
+
+| Método | Ruta | Acceso |
 |---|---|---|
-| POST | `/api/auth/register` | Crea una cuenta y devuelve el usuario público y un JWT |
-| POST | `/api/auth/login` | Valida correo y contraseña y devuelve el usuario público y un JWT |
-| GET | `/api/auth/me` | Devuelve el usuario de un JWT válido |
+| POST | `/cursos/:id/lecciones` | Instructor dueño |
+| PUT / DELETE | `/lecciones/:id` | Instructor dueño |
+| PATCH | `/cursos/:id/lecciones/orden` | Instructor dueño |
+| POST | `/lecciones/:id/preguntas` | Instructor dueño |
+| PUT / DELETE | `/preguntas/:id` | Instructor dueño |
+| POST | `/cursos/:id/inscripcion` | Estudiante |
+| GET | `/inscripciones/mias` | Estudiante |
+| GET | `/lecciones/:id` | Estudiante inscrito (403 si está bloqueada) |
+| POST | `/lecciones/:id/completar` | Estudiante inscrito |
+| POST | `/lecciones/:id/intentos` | Estudiante inscrito |
+| GET | `/cursos/:id/progreso` | Estudiante inscrito |
+| GET | `/instructor/cursos/:id/resumen` | Instructor dueño |
 
-El registro público siempre asigna el rol `student`; el rol `instructor` no se puede elegir desde ese endpoint. La contraseña se guarda como hash bcrypt y nunca se incluye en las respuestas. `JWT_SECRET` debe configurarse con al menos 32 bytes antes de arrancar la API fuera de pruebas; los archivos `.env.example` indican cómo generar uno.
-
-## Previsto (fases siguientes)
-
-| Módulo | Prefijo | Rol |
-|---|---|---|
-| Cursos | `/api/courses` | lectura: todos; escritura: instructor dueño |
-| Lecciones | `/api/courses/:courseId/lessons` | instructor dueño / estudiante inscrito |
-| Preguntas | `/api/lessons/:lessonId/questions` | instructor dueño / estudiante inscrito |
-| Inscripciones | `/api/enrollments` | estudiante |
-| Progreso | `/api/progress` | estudiante (propio) / instructor (sus cursos) |
-
-Cada módulo añade: `routes/x.routes.js`, `controllers/x.controller.js`, `services/x.service.js`, `repositories/x.repository.js`, `validators/x.validator.js`.
+Swagger en `/api/docs` (RT-B10) también está pendiente.
