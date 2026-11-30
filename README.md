@@ -9,7 +9,7 @@ Plataforma web de cursos cortos (mini LMS). Proyecto final de **Ingeniería Web 
 
 | Parte | Tecnologías |
 |---|---|
-| API (`api/`) | Node.js 22, Express 5 (módulos ES), Sequelize 6, PostgreSQL 17, JWT, bcrypt, Zod, Helmet, CORS, express-rate-limit, Morgan |
+| API (`api/`) | Node.js 22, Express 5 (módulos ES), Sequelize 6, PostgreSQL 17, JWT, bcrypt, Zod, Swagger UI, Helmet, CORS, express-rate-limit, Morgan |
 | Web (`web/`) | React 19, Vite, React Router 7, Tailwind CSS 3, Context API, Axios, React Hook Form |
 | Infraestructura | Docker, Docker Compose, Nginx |
 
@@ -34,6 +34,7 @@ Solo hace falta Docker.
 |---|---|
 | Aplicación | http://localhost:8080 |
 | API | http://localhost:3000/api/health |
+| Documentación Swagger | http://localhost:3000/api/docs |
 
 Las migraciones se aplican solas al arrancar la API. Si el puerto 3000 u 8080 está ocupado, cambia `API_PORT` o `WEB_PORT` en `.env`.
 
@@ -93,6 +94,8 @@ npm run db:migrate && npm run dev   # http://localhost:3000
 cd web && cp .env.example .env && npm install
 npm run dev                          # http://localhost:5173
 ```
+
+Con Docker Compose, Swagger queda disponible en `http://localhost:3000/api/docs` después de levantar los servicios. Para iniciar todo el proyecto: `docker compose up --build`.
 
 | Comando | Dónde | Qué hace |
 |---|---|---|
