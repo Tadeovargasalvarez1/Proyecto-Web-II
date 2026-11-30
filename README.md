@@ -130,4 +130,4 @@ Ramas `main`, `develop`, `feature/*`, `fix/*` y `docs/*`, con Pull Requests y Co
 
 ## Video
 
-Pendiente.
+[Presentación de Mini Aula](https://www.youtube.com/watch?v=cVkop-mTFGc)
